@@ -56,6 +56,7 @@ from enum import Enum
 # qis
 from qis.utils.annualisation import infer_annualisation_factor_from_df
 import qis.utils.np_ops as npo
+from qis._native.ewm import native_compute_ewm, native_compute_ewm_vol
 
 
 @njit
@@ -1270,6 +1271,14 @@ def compute_ewm(data: Union[pd.DataFrame, pd.Series, np.ndarray],
         ValueError: if the selected span or decay is outside the stable EWM domain, the decay
             shape is incompatible with the data, or ``init_type`` is ``InitType.VAR``
     """
+    # native (C++) path for the inputs it covers; None means compute here (qis/_native)
+    native_ewm = native_compute_ewm(data=data, span=span, ewm_lambda=ewm_lambda,
+                                    init_value=init_value, init_type=init_type,
+                                    is_unit_vol_scaling=is_unit_vol_scaling,
+                                    nan_backfill=nan_backfill)
+    if native_ewm is not None:
+        return native_ewm
+
     a = npo.to_finite_np(data=data, fill_value=np.nan)
 
     if init_value is None:
@@ -1374,6 +1383,17 @@ def compute_ewm_vol(data: Union[pd.DataFrame, pd.Series, np.ndarray],
         ValueError: if the selected span or decay is outside the stable EWM domain or its shape
             is incompatible with the data
     """
+    # native (C++) path for the inputs it covers; None means compute here (qis/_native)
+    native_vol = native_compute_ewm_vol(data=data, span=span, ewm_lambda=ewm_lambda,
+                                        mean_adj_type=mean_adj_type, init_type=init_type,
+                                        init_value=init_value, apply_sqrt=apply_sqrt,
+                                        annualize=annualize,
+                                        annualization_factor=annualization_factor,
+                                        vol_floor_quantile=vol_floor_quantile,
+                                        warmup_period=warmup_period, nan_backfill=nan_backfill)
+    if native_vol is not None:
+        return native_vol
+
     a = npo.to_finite_np(data=data, fill_value=np.nan)
     ewm_lambda = _to_decay(span=span, ewm_lambda=ewm_lambda)
 

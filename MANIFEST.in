@@ -10,6 +10,10 @@ include requirements*.txt
 # Include all Python source files
 recursive-include src/qis *.py
 
+# The optional native (C++) extension: core library and pybind11 bindings
+recursive-include native *.hpp *.cpp
+include src/qis/_native/_bindings.cpp
+
 # Development runners belong to a checkout, not to source or wheel distributions
 prune src/qis/run_local
 prune src/qis/*/run_local

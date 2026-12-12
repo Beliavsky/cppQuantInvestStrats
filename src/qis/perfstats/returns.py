@@ -52,6 +52,7 @@ from qis.utils.df_ops import df_price_ffill_between_nans
 from qis.utils.df_groups import get_group_dict
 from qis.perfstats.config import PerfStat, ReturnTypes, PerfParams
 from qis.utils.annualisation import infer_annualisation_factor_from_df, CALENDAR_DAYS_PER_YEAR_SHARPE
+from qis._native.returns import native_to_returns
 
 
 def _chronological_prices(
@@ -219,6 +220,15 @@ def to_returns(prices: Union[pd.Series, pd.DataFrame],
                               known=('prices', 'is_log_returns', 'return_type', 'freq',
                                      'include_start_date', 'include_end_date', 'ffill_nans',
                                      'drop_first', 'is_first_zero'))
+
+    # native (C++) path for the inputs it covers; None means compute here (qis/_native)
+    native_returns = native_to_returns(prices=prices, is_log_returns=is_log_returns,
+                                       return_type=return_type, freq=freq,
+                                       include_start_date=include_start_date,
+                                       include_end_date=include_end_date, ffill_nans=ffill_nans,
+                                       drop_first=drop_first, is_first_zero=is_first_zero)
+    if native_returns is not None:
+        return native_returns
 
     # Resample prices to specified frequency
     prices = prices_at_freq(prices=prices, freq=freq,

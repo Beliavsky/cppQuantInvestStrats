@@ -1,5 +1,14 @@
 # qis
 
+> **cppQuantInvestStrats** is a fork of qis whose hot functions run in a C++ core (`native/`,
+> exposed through the pybind11 extension `qis._native._qis_native`). It is otherwise qis: same
+> API, same results (the native and Python paths are tested equal in `src/qis/_native/tests`),
+> and the native path is optional. `pip install .` builds the extension when pybind11 and a C++17
+> compiler (MSVC on Windows) are available and installs pure Python qis otherwise; set
+> `QIS_NATIVE=0` or call `qis._native.set_enabled(False)` to use the Python code. Native so far:
+> `to_returns` (with resampling), `compute_ewm`, `compute_ewm_vol` — 10–40x faster on daily
+> panels. The C++ core builds and tests on its own with CMake (`native/CMakeLists.txt`).
+
 *Author: [Artur Sepp](https://github.com/ArturSepp) / First recorded: [2022-12-30](https://github.com/ArturSepp/QuantInvestStrats/commit/b5a876000b63b15a3c95ff06e5add4f60beceadc)*
 
 Implemented in [qis — Quantitative Investment Strategies](https://github.com/ArturSepp/QuantInvestStrats).
